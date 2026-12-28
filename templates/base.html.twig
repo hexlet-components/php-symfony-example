@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ app.request.locale }}">
 <head><meta charset="UTF-8"><title>{% block title %}Афиша мероприятий{% endblock %}</title>
-<link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('styles/app.css') }}">{% endblock %}
 </head>
 <body><nav><a href="{{ path('event_index') }}">Все мероприятия</a>{% if app.user %}<span>{{ app.user.userIdentifier }}</span>
 <a href="{{ path('event_new') }}">Добавить мероприятие</a>
