@@ -37,4 +37,14 @@ final class LocaleAccessTest extends WebTestCase
         $client->request('GET', '/events');
         self::assertSelectorTextContains('main p', '2 мероприятия');
     }
+
+    public function testEventPageLinksToOtherLanguage(): void
+    {
+        new Process([PHP_BINARY, 'bin/reset.php', 'test'], dirname(__DIR__), ['APP_ENV' => 'test'])->mustRun();
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/events/1');
+        self::assertSame('/en/events/1', $crawler->selectLink('English')->attr('href'));
+        $crawler = $client->request('GET', '/en/events/1');
+        self::assertSame('/events/1', $crawler->selectLink('Русский')->attr('href'));
+    }
 }
