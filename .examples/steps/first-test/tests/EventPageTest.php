@@ -22,4 +22,13 @@ final class EventPageTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('li', 'Мероприятия не найдены');
     }
+
+    public function testSearch(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/events?q=PHP');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('ul', 'Встреча PHP-сообщества');
+        self::assertSelectorTextNotContains('ul', 'Вечер настольных игр');
+    }
 }
