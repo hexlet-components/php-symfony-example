@@ -154,10 +154,18 @@ final class AgendaTest extends WebTestCase
     {
         $client = $this->clientFor('bob@example.test');
         $id = $this->eventId();
-        foreach (['GET', 'POST'] as $method) {
-            $client->request($method, '/events/' . $id . '/edit');
-            self::assertResponseStatusCodeSame(403);
-        }
+        $client->request('GET', '/events/' . $id . '/edit');
+        self::assertResponseStatusCodeSame(403);
+        $form = $client->request('GET', '/events/new')->selectButton('Сохранить')->form([
+            'event[title]' => 'Чужая правка',
+            'event[description]' => 'Bob меняет чужое мероприятие',
+            'event[startsAt]' => new \DateTimeImmutable('+30 days')->format('Y-m-d\TH:i'),
+        ]);
+        $client->request('POST', '/events/' . $id . '/edit', $form->getPhpValues());
+        self::assertResponseStatusCodeSame(403);
+        $manager = self::getContainer()->get(EntityManagerInterface::class);
+        $manager->clear();
+        self::assertSame('Встреча PHP-сообщества', $manager->find(Event::class, $id)->getTitle());
         $client->request('POST', '/events/' . $id . '/delete', ['_token' => 'wrong']);
         self::assertResponseStatusCodeSame(403);
         self::assertSame(2, $this->countEvents());
